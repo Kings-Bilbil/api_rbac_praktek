@@ -1,17 +1,14 @@
 import 'dotenv/config';
 import { PrismaClient } from '@prisma/client';
-import mysql from 'mysql2/promise';
 
+const globalForPrisma = global as unknown as { prisma?: PrismaClient };
 
-const pool = mysql.createPool({
-  uri: process.env.DATABASE_URL,
-});
+export const prisma =
+  globalForPrisma.prisma ||
+  new PrismaClient({
+    log: ['error', 'warn'],
+  });
 
-export const prisma = new PrismaClient();
+if (process.env.NODE_ENV !== 'production') globalForPrisma.prisma = prisma;
 
-async function test() {
-  const users = await prisma.user.findMany();
-  console.log(users);
-}
-
-test();
+export default prisma;
